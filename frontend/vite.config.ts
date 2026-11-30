@@ -37,7 +37,10 @@ export default defineConfig({
             // Consultas del jefe técnico: si no hay señal se muestra la última copia.
             // Lo del técnico en terreno (visitas del día, checklist y mantenciones)
             // no pasa por aquí: su copia la maneja la aplicación en terreno.ts.
-            urlPattern: ({ url }) => /^\/api\/(edificios|ascensores|tecnicos|visitas|feriados|calendario)\//.test(url.pathname),
+            // La revisión previa a eliminar (H11) tampoco: siempre tiene que venir del servidor.
+            urlPattern: ({ url }) =>
+              /^\/api\/(edificios|ascensores|tecnicos|visitas|feriados|calendario)\//.test(url.pathname) &&
+              !url.pathname.endsWith('/eliminacion/'),
             handler: 'NetworkFirst',
             method: 'GET',
             options: { cacheName: 'api-lectura', networkTimeoutSeconds: 4 },
