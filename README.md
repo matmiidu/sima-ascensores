@@ -7,9 +7,10 @@ Proyecto de Ingeniería de Software I (UCM). Caso ficticio: **Ascensores Altaví
 |---|---|---|---|
 | Entrega 1 | 19 oct – 1 nov 2026 | H01, S01, H03, A03 | Construida; ver `docs/entrega1/` |
 | Entrega 2 | 2 – 15 nov 2026 | H04, H06, A02 | Construida; ver `docs/entrega2/` |
-| Entrega 3 | 16 – 29 nov 2026 | H09, H10, A05 | Construida; ver `docs/entrega3/` |
-| **Entrega 4** (adicional) | 26 nov – 3 dic 2026 | H07, H02 | Construida; ver `docs/entrega4/` |
+| Entrega 3 | 16 – 29 nov 2026 | H09, H10, A05; adicionales: H07, H02 | Construida; ver `docs/entrega3/` y `docs/entrega4/` |
 | Cierre | 30 nov – 6 dic 2026 | H11 (cambio nuevo del 30 nov) | Construida; ver `docs/cierre/` |
+
+Entrega 3: 8 puntos comprometidos, terminados el 25 de noviembre, y 11 adicionales (H07 y H02), hechos el 26 y registrados al principio como Entrega 4.
 
 ## Tecnologías
 
@@ -81,7 +82,7 @@ herramientas/
 docs/entrega1/    criterios de aceptación, resultado de S01, acta de A03, revisión y capturas
 docs/entrega2/    planificación, criterios de aceptación, acta de A02, verificación de RNF-01, revisión y capturas
 docs/entrega3/    criterios de aceptación, acta de A05 con el extracto de la OGUC, ejemplos del informe, revisión y capturas
-docs/entrega4/    planificación, criterios de aceptación, prueba de la jornada sin señal, revisión y capturas
+docs/entrega4/    trabajo adicional de la Entrega 3 (H07 y H02): planificación, criterios de aceptación, prueba de la jornada sin señal, revisión y capturas
 docs/cierre/      H11: criterios de aceptación, los cuatro escenarios de prueba, recorrido y capturas
 docs/despliegue.md   ambiente de despliegue con Docker
 ```

@@ -1,5 +1,9 @@
 # Entrega 4 · Criterios de aceptación y cómo se comprobaron
 
+> **Nota del 30 de noviembre de 2026.** Entrega 3: 8 puntos comprometidos, terminados el 25 de noviembre, y 11 adicionales (H07 y H02), hechos el 26 y registrados al principio como Entrega 4.
+> En el plan de la Evaluación 2, H07 y H02 eran posteriores. Agregarlas es un cambio al plan.
+> El resto de este documento queda como se escribió en su fecha.
+
 Cada criterio tiene una prueba automática (`python manage.py test`) o una captura en `capturas/`,
 tomada en pantalla de celular (400 px).
 
