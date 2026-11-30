@@ -1,0 +1,33 @@
+OK    Asistente 1. La cartera parte vacía -> 0 edificios
+OK    Asistente 2. Revisar la planilla no guarda nada -> 144 filas revisadas 139 equipos nuevos (62 edificios nuevos) · 0 se actualizan · 0 sin cambios · 5 filas no se importan · 14 con avisos Importar 139 equipos
+OK    Asistente 3. Ver las filas que no se importan -> Fila 62: Edificio Las Palmas 2 · A1 Pedro de Valdivia 1831, Providencia marcado como retirado («retirado en remodelación 2025») No se importa Fila 85: Edificio Mirador 2 · A2 Lira 1658, San Miguel repite el equipo de la fila 23 No se importa Fila 134: Edificio Plaza 2 · A1 Santa Rosa 3185, Ñuñoa repite el equipo de la fila 128 N
+OK    Asistente 4. Confirmar la carga -> 62 edificios, 139 ascensores
+OK    Control de datos: todos los edificios tienen técnico -> 0
+OK    Asistente 5. Cargarla otra vez no duplica -> 144 filas revisadas 0 equipos nuevos (0 edificios nuevos) · 0 se actualizan · 139 sin cambios · 5 filas no se importan · 14 con avisos No hay nada que importar
+OK    Asistente 6. Corregir un dato del edificio -> Edificio Centenario 3
+OK    Jefe 1. Generar el calendario sin la planilla -> 139 de 139
+OK    Control: todas las visitas son en días hábiles -> 139 visitas en 20 días
+OK    Jefe 2. Ver las certificaciones que vencen en 60 días -> {"vencidas":11,"por_vencer":9,"sin_fecha":9}
+OK    Técnico 1. Ver las visitas y tener la jornada guardada -> Listo para trabajar sin señal hasta el domingo 6 de diciembre (guardado a las 13:49).
+OK    Técnico 2. Un checklist incompleto no se guarda
+OK    Técnico 3. Registrar una mantención con una observación -> Mantención M-0001 guardada Edificio Centenario 3 · A1, lunes 30 de noviembre a las 13:49, técnico Luis Muñoz. 8 de 8 puntos respondidos · 1 con observación · Equipo operativo. La visita quedó Realizada en el calendario del jefe técnico.
+OK    Técnico 4. Sin señal: un equipo detenido queda en el celular -> Mantención guardada en el celular Edificio Centenario 3 · A2, lunes 30 de noviembre a las 13:49, técnico Luis Muñoz. 8 de 8 puntos respondidos · 0 con observación · Equipo detenido. No hay señal. Se enviará sola cuando vuelva; hasta entonces el jefe técnico no la ve. Falla informada: La puerta no cierra por completo
+OK    Técnico 5. Al volver la señal se envía solo, una vez -> 2 registros; 0.3 s
+OK    Jefe 3. Ver los checklists recibidos y el equipo detenido
+OK    Jefe 4. Descargar el informe en PDF, sin transcribir -> Informe_Edificio_Centenario_3_2026-11.pdf; 1.1 s; {"id":107,"nombre":"Edificio Centenario 3","direccion":"San Diego 2821","comuna":"Santiago","tecnico":"Luis Muñoz","admi
+OK    Jefe 5. Preparar el correo con los datos corregidos -> mailto:administracion@ejemplo.cl?subject=Informe de mantención de Edificio Centenario 3 · noviembre de 2026&bo
+OK    Jefe 6. Lo que tiene historial no se elimina -> No se puede eliminar Edificio Centenario 3: tiene 2 visitas con historial de mantención. Ese historial se conserva porque demuestra que se cumplió el plan. Cerrar
+
+Medidas:
+  carga_segundos_automatizados: 0.8
+  edificios: 62
+  ascensores: 139
+  edificios_sin_tecnico: 0
+  edificios_sin_correo: 62
+  residenciales: 62
+  mes: 2026-11
+  equipos_con_visita: 139 de 139
+  certificaciones: {"vencidas":11,"por_vencer":9,"sin_fecha":9}
+  envio_al_volver_la_senal_segundos: 0.3
+  generar_pdf_segundos: 1.1
+  mantenciones_registradas_en_el_ejercicio: 2
