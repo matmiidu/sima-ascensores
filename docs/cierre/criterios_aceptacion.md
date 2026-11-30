@@ -35,6 +35,16 @@ detalle de cada paso está en `recorrido_h11.txt`.
 | Dato inválido | A2 con 1 parada | No se guarda | El formulario no lo envía; el servidor también lo rechaza (prueba automática) | `recorrido_h11.txt` |
 | Sin permiso | El técnico Luis intenta modificar y eliminar un edificio con la API | Se bloquea y no cambia nada | Respuesta 403: "Solo el jefe técnico puede hacer cambios en la cartera y en el calendario." | `recorrido_h11.txt` |
 
+## Pruebas y persistencia
+
+Verificado el 30 de noviembre de 2026, en la rama de H11:
+
+- **90 de 90 pruebas automáticas aprobadas** con SQLite y con PostgreSQL 17, en el ambiente de despliegue. Once
+  son nuevas, de H11.
+- **Los datos se conservan al reiniciar:** en el despliegue se creó y modificó un edificio de prueba, se
+  reiniciaron los tres contenedores, se consultó con los mismos datos y al final se eliminó (204, y 404 al
+  consultarlo).
+
 ## Qué cambió
 
 - **Servidor:** `cartera/eliminacion.py` revisa qué se borraría y aplica la regla del historial. Se usa en
