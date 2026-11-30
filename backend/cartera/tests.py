@@ -8,7 +8,11 @@ from io import StringIO
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
+from django.utils import timezone
 from rest_framework.test import APITestCase
+
+from planificacion.models import Visita
+from terreno.models import RegistroMantencion
 
 from .models import Ascensor, Edificio, Tecnico
 
@@ -313,3 +317,137 @@ class ImportarPlanillaTests(APITestCase):
         self.assertEqual(r.status_code, 403)
         self.assertEqual(r.data["detail"], "Solo el personal de la oficina importa la planilla.")
         self.assertEqual(Ascensor.objects.count(), 0)
+
+
+class ModificarYEliminarTests(APITestCase):
+    """Criterios de aceptación de H11 (RF-10): modificar y eliminar edificios y ascensores."""
+
+    def setUp(self):
+        User = get_user_model()
+        self.jefe = User.objects.create_user("jefe", password="x", is_staff=True)
+        self.tecnico = Tecnico.objects.create(
+            nombre="Luis Muñoz", usuario=User.objects.create_user("luis", password="x"))
+        self.edificio = Edificio.objects.create(
+            nombre="Edificio Plaza", direccion="Lira 157", comuna="Santiago", tipo_uso="residencial",
+            tecnico_asignado=self.tecnico)
+        self.otro = Edificio.objects.create(
+            nombre="Torre Andes", direccion="Apoquindo 3000", comuna="Las Condes", tipo_uso="oficinas")
+        self.a1 = Ascensor.objects.create(edificio=self.edificio, identificador="A1", tipo="electrico", paradas=8)
+        self.a2 = Ascensor.objects.create(edificio=self.edificio, identificador="A2", tipo="electrico", paradas=8)
+        self.client.force_authenticate(self.jefe)
+
+    def programar(self, ascensor, mes=12, **extra):
+        return Visita.objects.create(
+            ascensor=ascensor, tecnico=self.tecnico, mes=date(2026, mes, 1), fecha=date(2026, mes, 2), **extra)
+
+    def registrar(self, ascensor):
+        visita = self.programar(ascensor, mes=11, estado=Visita.Estado.REALIZADA)
+        return RegistroMantencion.objects.create(
+            visita=visita, tecnico=self.tecnico, operativo=True, guardado_en_dispositivo=timezone.now())
+
+    def test_modifica_un_edificio_y_al_consultarlo_trae_los_datos_nuevos(self):
+        ruta = f"/api/edificios/{self.edificio.id}/"
+        r = self.client.patch(
+            ruta, {"nombre": "Edificio Plaza Sur", "tipo_uso": "mixto", "tecnico_asignado": None}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        r = self.client.get(ruta)
+        self.assertEqual((r.data["nombre"], r.data["tipo_uso"], r.data["tecnico_asignado"]),
+                         ("Edificio Plaza Sur", "mixto", None))
+        self.assertEqual(r.data["direccion"], "Lira 157")
+        self.assertEqual(len(r.data["ascensores"]), 2)
+
+    def test_modifica_un_ascensor_y_al_consultarlo_trae_los_datos_nuevos(self):
+        ruta = f"/api/ascensores/{self.a1.id}/"
+        r = self.client.patch(
+            ruta, {"identificador": "A9", "paradas": 12, "vencimiento_certificacion": "2027-10-31"}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        r = self.client.get(ruta)
+        self.assertEqual((r.data["identificador"], r.data["paradas"], r.data["vencimiento_certificacion"]),
+                         ("A9", 12, "2027-10-31"))
+
+    def test_guardar_con_el_mismo_identificador_o_direccion_no_cuenta_como_repetido(self):
+        r = self.client.patch(f"/api/ascensores/{self.a1.id}/", {"identificador": "A1", "paradas": 9}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        r = self.client.patch(f"/api/edificios/{self.edificio.id}/",
+                              {"direccion": "Lira 157", "comuna": "Santiago", "nombre": "Plaza"}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+
+    def test_modificar_con_un_dato_repetido_o_invalido_no_guarda(self):
+        ruta = f"/api/ascensores/{self.a2.id}/"
+        r = self.client.patch(ruta, {"identificador": "A1"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Ya existe el ascensor A1 en este edificio", r.data["identificador"][0])
+        r = self.client.patch(ruta, {"paradas": 1}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("al menos dos paradas", r.data["paradas"][0])
+        r = self.client.patch(
+            f"/api/edificios/{self.otro.id}/", {"direccion": "Lira 157", "comuna": "Santiago"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Edificio Plaza", r.data["direccion"][0])
+        self.a2.refresh_from_db()
+        self.otro.refresh_from_db()
+        self.assertEqual((self.a2.identificador, self.a2.paradas, self.otro.direccion), ("A2", 8, "Apoquindo 3000"))
+
+    def test_elimina_un_ascensor_con_sus_visitas_programadas_y_antes_avisa_cuantas_son(self):
+        self.programar(self.a1)
+        ruta = f"/api/ascensores/{self.a1.id}/"
+        r = self.client.get(f"{ruta}eliminacion/")
+        self.assertEqual(r.data, {
+            "nombre": "A1", "se_puede": True, "motivo": "", "ascensores": 0, "visitas_programadas": 1})
+        self.assertTrue(Ascensor.objects.filter(id=self.a1.id).exists())  # revisar no borra
+        self.assertEqual(self.client.delete(ruta).status_code, 204)
+        self.assertEqual(self.client.get(ruta).status_code, 404)
+        self.assertEqual(Visita.objects.count(), 0)
+        r = self.client.get(f"/api/edificios/{self.edificio.id}/")
+        self.assertEqual([a["identificador"] for a in r.data["ascensores"]], ["A2"])
+
+    def test_elimina_un_edificio_con_sus_ascensores_y_visitas_programadas(self):
+        self.programar(self.a1)
+        self.programar(self.a2)
+        ruta = f"/api/edificios/{self.edificio.id}/"
+        r = self.client.get(f"{ruta}eliminacion/")
+        self.assertEqual((r.data["se_puede"], r.data["ascensores"], r.data["visitas_programadas"]), (True, 2, 2))
+        self.assertEqual(self.client.delete(ruta).status_code, 204)
+        self.assertEqual(self.client.get(ruta).status_code, 404)
+        self.assertEqual((Ascensor.objects.count(), Visita.objects.count()), (0, 0))
+        self.assertTrue(Edificio.objects.filter(id=self.otro.id).exists())
+
+    def test_con_mantenciones_registradas_no_se_elimina_y_dice_por_que(self):
+        self.registrar(self.a1)
+        self.programar(self.a1)
+        for ruta, nombre in ((f"/api/ascensores/{self.a1.id}/", "A1"),
+                             (f"/api/edificios/{self.edificio.id}/", "Edificio Plaza")):
+            revision = self.client.get(f"{ruta}eliminacion/").data
+            self.assertFalse(revision["se_puede"])
+            r = self.client.delete(ruta)
+            self.assertEqual(r.status_code, 409)
+            self.assertEqual(r.data["detail"], revision["motivo"])
+            self.assertIn(f"No se puede eliminar {nombre}: tiene 1 visita con historial", r.data["detail"])
+        # No se borró nada, tampoco la visita que solo estaba programada.
+        self.assertEqual((Edificio.objects.count(), Ascensor.objects.count()), (2, 2))
+        self.assertEqual((Visita.objects.count(), RegistroMantencion.objects.count()), (2, 1))
+
+    def test_una_visita_no_realizada_tambien_es_historial(self):
+        self.programar(self.a1, mes=11, estado=Visita.Estado.NO_REALIZADA)
+        self.assertEqual(self.client.delete(f"/api/ascensores/{self.a1.id}/").status_code, 409)
+        self.assertTrue(Ascensor.objects.filter(id=self.a1.id).exists())
+
+    def test_eliminar_un_tecnico_o_una_visita_en_uso_responde_con_un_mensaje(self):
+        registro = self.registrar(self.a1)
+        for ruta in (f"/api/tecnicos/{self.tecnico.id}/", f"/api/visitas/{registro.visita_id}/"):
+            r = self.client.delete(ruta)
+            self.assertEqual(r.status_code, 409)
+            self.assertIn("No se puede eliminar", r.data["detail"])
+        self.assertTrue(Tecnico.objects.filter(id=self.tecnico.id).exists())
+
+    def test_un_tecnico_no_modifica_ni_elimina(self):
+        self.client.force_authenticate(self.tecnico.usuario)
+        for ruta in (f"/api/ascensores/{self.a1.id}/", f"/api/edificios/{self.edificio.id}/"):
+            self.assertEqual(self.client.patch(ruta, {"activo": False}, format="json").status_code, 403)
+            self.assertEqual(self.client.delete(ruta).status_code, 403)
+        self.assertEqual((Edificio.objects.count(), Ascensor.objects.count()), (2, 2))
+
+    def test_modificar_o_eliminar_lo_que_no_existe_responde_404(self):
+        self.assertEqual(
+            self.client.patch("/api/ascensores/9999/", {"paradas": 5}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete("/api/edificios/9999/").status_code, 404)
