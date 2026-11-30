@@ -1,13 +1,14 @@
 from django.db.models import Prefetch, Q
 from django.utils import timezone
 from rest_framework import status, viewsets
-from rest_framework.decorators import api_view, parser_classes
+from rest_framework.decorators import action, api_view, parser_classes
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from config.permisos import LecturaOJefe, es_jefe
 
 from .certificaciones import PLAZO_DIAS, alertas_de_certificacion
+from .eliminacion import NoSePuedeEliminar, eliminar, revisar_eliminacion
 from .importacion import PlanillaInvalida, importar, leer_planilla, revisar
 from .models import Ascensor, Edificio, Tecnico
 from .serializers import AscensorSerializer, EdificioSerializer, TecnicoSerializer
@@ -19,7 +20,26 @@ class TecnicoViewSet(viewsets.ModelViewSet):
     permission_classes = [LecturaOJefe]
 
 
-class EdificioViewSet(viewsets.ModelViewSet):
+class EliminacionConRevision:
+    """Eliminar edificios y ascensores con las reglas de cartera/eliminacion.py (H11).
+
+    GET .../eliminacion/ dice qué se borraría, para confirmarlo. DELETE vuelve a revisar y, si hay historial,
+    responde 409 con el motivo y no borra nada.
+    """
+
+    @action(detail=True, methods=["get"])
+    def eliminacion(self, request, pk=None):
+        return Response(revisar_eliminacion(self.get_object()))
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            eliminar(self.get_object())
+        except NoSePuedeEliminar as e:
+            return Response({"detail": str(e)}, status=status.HTTP_409_CONFLICT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class EdificioViewSet(EliminacionConRevision, viewsets.ModelViewSet):
     serializer_class = EdificioSerializer
     permission_classes = [LecturaOJefe]
 
@@ -36,7 +56,7 @@ class EdificioViewSet(viewsets.ModelViewSet):
         return qs
 
 
-class AscensorViewSet(viewsets.ModelViewSet):
+class AscensorViewSet(EliminacionConRevision, viewsets.ModelViewSet):
     serializer_class = AscensorSerializer
     permission_classes = [LecturaOJefe]
 

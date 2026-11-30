@@ -1,0 +1,20 @@
+OK    Crear edificio: aviso -> Se registró Edificio Alameda.
+OK    Consultar edificio: muestra lo guardado
+OK    Crear y consultar ascensores -> A1 Eléctrico de tracción · Pasajeros · 8 paradas · Otis · 630 kg · serie SN-100 Certificación sin fecha Modificar Eliminar
+OK    Modificar: trae los datos actuales
+OK    Conflicto: identificador repetido -> Ya existe el ascensor A1 en este edificio. Usa otro identificador.
+OK    Conflicto: conserva lo escrito
+OK    Dato inválido: 1 parada no se envía
+OK    Modificar ascensor: se ve el cambio -> A2 Eléctrico de tracción · Pasajeros · 12 paradas · Otis · 630 kg · serie SN-200 Certificación sin fecha Modificar Eliminar
+OK    Cambiar de técnico: avisa qué pasa con las visitas
+OK    Modificar edificio: sigue igual al recargar
+OK    Calendario generado para la prueba -> 141
+OK    Eliminar: avisa de la visita programada -> ¿Eliminar A2? También se borrará lo siguiente: 1 visita programada. Esta acción no se puede deshacer. Cancelar Sí, eliminar
+OK    Cancelar no borra
+OK    Eliminar ascensor: ya no aparece al recargar
+OK    Eliminar edificio: dice qué más se borra -> ¿Eliminar Edificio Alameda Norte? También se borrará lo siguiente: 1 ascensor y 1 visita programada. Esta acción no se puede deshacer. Cancelar Sí, eliminar
+OK    Eliminar edificio: no aparece en la búsqueda
+OK    Con historial: explica por qué no y no ofrece borrar -> No se puede eliminar A1: tiene 1 visita con historial de mantención. Ese historial se conserva porque demuestra que se cumplió el plan. Cerrar
+OK    Sin permiso: un técnico recibe 403 al modificar y al eliminar -> Solo el jefe técnico puede hacer cambios en la cartera y en el calendario.
+OK    Sin errores de JavaScript en la página
+OK    La página no se desborda a 400 px -> 400

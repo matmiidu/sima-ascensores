@@ -133,6 +133,13 @@ a.etiqueta { text-decoration: none; padding: 6px 10px; }
 .sino button.elegida { background: var(--azul); color: #fff; border-color: var(--azul); }
 .equipos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 
+/* Modificar y eliminar en la cartera (H11) */
+button.eliminar { border-color: var(--peligro); color: var(--peligro); }
+.hecho { background: var(--ok-fondo); color: var(--ok); padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-weight: 600; }
+.fila.con-acciones { flex-wrap: wrap; }
+.fila.con-acciones > div:first-child { flex: 1 1 180px; }
+.fila.con-acciones > .acciones { flex-basis: 100%; margin: 0; }
+
 .ingreso { max-width: 380px; padding-top: 12vh; text-align: center; }
 .ingreso form { text-align: left; }
 .ingreso button { width: 100%; }
