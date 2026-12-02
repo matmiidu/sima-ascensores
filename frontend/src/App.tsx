@@ -14,7 +14,6 @@ import Informes from './paginas/Informes'
 import Ingreso from './paginas/Ingreso'
 import Mantencion from './paginas/Mantencion'
 import MisVisitas from './paginas/MisVisitas'
-import Registros from './paginas/Registros'
 
 export default function App() {
   const [conToken, setConToken] = useState(() => token() !== null)
@@ -86,7 +85,6 @@ export default function App() {
             <>
               <NavLink to="/cartera">Cartera</NavLink>
               <NavLink to="/calendario">Calendario</NavLink>
-              <NavLink to="/checklists">Checklists</NavLink>
               <NavLink to="/certificaciones">Certificaciones</NavLink>
               <NavLink to="/informes">Informes</NavLink>
               {/* Panel de administración de Django: página aparte, con su propio ingreso. */}
@@ -120,7 +118,6 @@ export default function App() {
                 <Route path="/cartera/importar" element={<ImportarPlanilla />} />
                 <Route path="/cartera/:id" element={<EdificioDetalle />} />
                 <Route path="/calendario" element={<Calendario />} />
-                <Route path="/checklists" element={<Registros />} />
                 <Route path="/certificaciones" element={<Certificaciones />} />
                 <Route path="/informes" element={<Informes />} />
                 <Route path="/mantenciones/:id" element={<Mantencion />} />

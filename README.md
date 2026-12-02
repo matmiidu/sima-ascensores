@@ -73,7 +73,7 @@ backend/
   config/permisos.py   quién consulta y quién modifica
   config/errores.py    H11: mensaje claro al eliminar algo que está en uso
 frontend/src/
-  paginas/        Jefe técnico: Cartera, ficha de edificio, Calendario, Checklists, Certificaciones,
+  paginas/        Jefe técnico: Cartera, ficha de edificio, Calendario, Certificaciones,
                   Informes y registro de una mantención
                   Técnico: Mis visitas y Checklist
   terreno.ts      copia de las visitas en el celular, guardado sin señal y envío al volver

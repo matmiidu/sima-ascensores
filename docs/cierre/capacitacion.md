@@ -29,6 +29,8 @@
 | 5. Escribir al administrador | Se prepara el correo. El PDF se adjunta a mano | Correcto; no se envió ningún correo |
 | 6. Intentar eliminar un edificio con historial | No se elimina y se explica por qué | Correcto |
 
+Desde el 2 de diciembre de 2026 la pestaña Checklists ya no está en el menú. El ejercicio 3 se hace en el Calendario, que avisa los equipos detenidos del mes, o desde la ficha del edificio y el informe.
+
 ## Técnico (usuario `luis`)
 
 | Ejercicio | Qué debe pasar | Resultado en la aplicación |
